@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Trackhawk • Media</title><link rel="stylesheet" href="screen.css"><link rel="icon" href="data:,">
+</head><body>
+<header><button id="brand" onclick="go('Home')"><b>///</b> TRACKHAWK</button><strong id="caption"></strong><button id="time" onclick="go('Clock')"></button></header>
+<main id="page"></main>
+<footer><button id="home" aria-label="Home" onclick="go('Home')"><svg viewBox="0 0 30 30" fill="white"><rect x="3" y="3" width="10" height="10" rx="3"/><rect x="17" y="3" width="10" height="10" rx="3"/><rect x="3" y="17" width="10" height="10" rx="3"/><rect x="17" y="17" width="10" height="10" rx="3"/></svg></button>
+<button id="station" onclick="go('Radio')">Radio</button><button id="play" aria-label="Play or pause radio" onclick="toggleRadio()">▶</button>
+<input id="level" aria-label="Radio volume" type="range" min="0" max="100" value="45">
+<button id="gear" onclick="go('Settings')" aria-label="Settings">⚙</button></footer>
+<audio id="audio" preload="none"></audio><output id="toast" hidden></output><script src="media.js"></script></body></html>
