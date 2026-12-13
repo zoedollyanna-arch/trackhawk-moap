@@ -23,15 +23,18 @@ function go(name){
  current=name;page.scrollTop=0;$('caption').textContent=name==='Home'?'':name;
  ({Home:home,Radio:radio,YouTube:youtube,Settings:settings,Clock:clock,Weather:weather,'Now playing':playing})[name]();tick()
 }
+let controlMode=read('relay',false);
+function relay(){controlMode=!controlMode;save('relay',controlMode);settings(2)}
 function settings(tab=0){
  page.innerHTML='<div class="controls">'+['Cabin','Windows','Display'].map((t,i)=>pad(t,'settings('+i+')',i===tab?'active':'')).join('')+'</div><br>';
  if(tab===2){
- page.innerHTML+='<div class="panel"><h2>Accent</h2><div class="row">'+presets.map(([c],i)=>'<button class="swatch" aria-label="Theme '+i+'" style="background:'+c+'" onclick="theme('+i+')"></button>').join('')+'</div></div><div class="cols">'+pad(mil?'24-hour time':'12-hour time','switchTime();settings(2)')+pad(fahrenheit?'Fahrenheit':'Celsius','units();settings(2)')+'</div>';return}
+ page.innerHTML+='<div class="panel"><h2>Accent</h2><div class="row">'+presets.map(([c],i)=>'<button class="swatch" aria-label="Theme '+i+'" style="background:'+c+'" onclick="theme('+i+')"></button>').join('')+'</div></div><div class="cols">'+pad(mil?'24-hour time':'12-hour time','switchTime();settings(2)')+pad(fahrenheit?'Fahrenheit':'Celsius','units();settings(2)')+'</div><br>'+pad(controlMode?'Vehicle commands · Reload':'Vehicle commands · Quick','relay()');return}
  const ids=tab?[4,5,6,7,10,11]:[0,1,2,3,8,9,12,13];
  page.innerHTML+='<div class="cols">'+ids.map(i=>'<button class="item" onclick="send('+i+')"><b>›</b>'+commands[i][0]+'</button>').join('')+'</div>'
 }
 function send(i){
  if(params.get('sl')!=='1'){notify('Vehicle controls work inside the car');return}
+ if(controlMode){location.replace(location.pathname+'?sl=1&th='+commands[i][1]+'&s='+(++seq));return}
  location.hash='th='+commands[i][1]+'&s='+(++seq);notify(commands[i][0]+' requested')
 }
 function radio(){page.innerHTML='<div class="cols">'+stations.map(([n,g],i)=>'<button class="item" onclick="playStation('+i+')"><b>▶</b><div>'+n+'<small>'+g+'</small></div></button>').join('')+'</div>'}
@@ -85,4 +88,7 @@ async function forecast(search){
  }catch{out.textContent='Weather service unavailable. Try again.'}
 }
 go('Home');
+if(params.get('sl')==='1'&&params.has('th')){
+ go('Settings');const op=params.get('th');settings(op[0]==='w'||op==='up'||op==='down'?1:0)
+}
 
