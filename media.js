@@ -26,7 +26,8 @@ function go(name){
 let controlMode=read('relay',false);
 function relay(){controlMode=!controlMode;save('relay',controlMode);settings(3)}
 function settings(tab=0){
- page.innerHTML='<div class="controls">'+['Cabin','Windows','Animations','Display'].map((t,i)=>pad(t,'settings('+i+')',i===tab?'active':'')).join('')+'</div><br>';
+ page.innerHTML='<div class="controls">'+[['Cabin',0],['Windows',1],['Animations',2],['Display',3],['Lights',5]].map(([t,i])=>pad(t,'settings('+i+')',i===tab?'active':'')).join('')+'</div><br>';
+ if(tab===5){lightsTab();return}
  if(tab===2){
   const acts=['Cabin Flow','Cash Verse','Selfie','Door Cypher','Stop & park','Drive'];
   page.innerHTML+='<div class="cols">'+acts.map((t,i)=>pad(t,"send("+(14+i)+")",i<4?'action':'')).join('')+'</div><br><div class="controls">'+pad('Adjust seat','settings(4)')+pad('Driver menu','send(29)')+'</div>';return
@@ -38,6 +39,23 @@ function settings(tab=0){
  page.innerHTML+='<div class="panel"><h2>Accent</h2><div class="row">'+presets.map(([c],i)=>'<button class="swatch" aria-label="Theme '+i+'" style="background:'+c+'" onclick="theme('+i+')"></button>').join('')+'</div></div><div class="cols">'+pad(mil?'24-hour time':'12-hour time','switchTime();settings(3)')+pad(fahrenheit?'Fahrenheit':'Celsius','units();settings(3)')+'</div><br>'+pad(controlMode?'Vehicle commands · Reload':'Vehicle commands · Quick','relay()');return}
  const ids=tab?[4,5,6,7,10,11]:[0,1,2,3,8,9,12,13];
  page.innerHTML+='<div class="cols">'+ids.map(i=>'<button class="item" onclick="send('+i+')"><b>›</b>'+commands[i][0]+'</button>').join('')+'</div>'
+}
+// Settings > Lights: exterior light mode and colours, sent to TH Lights in the car (lm/lh/lt/lp + choice)
+const lightSets=[['Headlights','lh',[['White','#f2f7ff'],['Halogen','#ffdba1'],['Xenon','#d6e6ff'],['Ice blue','#9ecbff'],['Purple','#bd8cff'],['Gold','#ffcc66']]],
+ ['Tail lamps','lt',[['Red','#ff1a26'],['Deep red','#c70014'],['Purple','#b333ff'],['Pink','#ff3d99']]],
+ ['Plate lamp','lp',[['White','#ffffff'],['Warm','#ffd699'],['Ice blue','#9ecbff'],['Purple','#bd8cff'],['Pink','#ff66bf'],['Green','#66ff99']]]];
+let lightPick=read('lights',{lm:0,lh:0,lt:0,lp:0});
+function lightsTab(){
+ const modes=['Auto','On','Off'];
+ page.innerHTML+='<div class="panel"><div class="lrow"><h2>Exterior lights</h2><div class="controls">'+modes.map((m,i)=>pad(m,"light('lm',"+i+",'Lights "+m+"')",lightPick.lm===i?'active':'')).join('')+'</div></div>'+
+  lightSets.map(([name,code,cols])=>'<div class="lrow"><span>'+name+' <small>'+cols[lightPick[code]||0][0]+'</small></span><div class="row">'+cols.map(([n,c],i)=>'<button class="swatch'+((lightPick[code]||0)===i?' on':'')+'" aria-label="'+name+' '+n+'" title="'+n+'" style="background:'+c+'" onclick="light(\''+code+'\','+i+',\''+name+' '+n+'\')"></button>').join('')+'</div></div>').join('')+
+  '<p class="mini">Auto: lights come on with the engine. Remote start: hold the key fob for a second.</p></div>'
+}
+function light(code,i,label){lightPick[code]=i;save('lights',lightPick);sendCode(code+i,label);if(!controlMode)settings(5)}
+function sendCode(code,label){
+ if(params.get('sl')!=='1'){notify('Vehicle controls work inside the car');return}
+ if(controlMode){location.replace(location.pathname+'?sl=1&th='+code+'&s='+(++seq));return}
+ location.hash='th='+code+'&s='+(++seq);notify(label)
 }
 function send(i){
  if(params.get('sl')!=='1'){notify('Vehicle controls work inside the car');return}
@@ -96,6 +114,6 @@ async function forecast(search){
 }
 go('Home');
 if(params.get('sl')==='1'&&params.has('th')){
- go('Settings');const op=params.get('th');settings(op[0]==='p'?2:op[0]==='a'?4:op[0]==='w'||op==='up'||op==='down'?1:0)
+ go('Settings');const op=params.get('th');settings(/^l[mhtp]\d$/.test(op)?5:op[0]==='p'?2:op[0]==='a'?4:op[0]==='w'||op==='up'||op==='down'?1:0)
 }
 

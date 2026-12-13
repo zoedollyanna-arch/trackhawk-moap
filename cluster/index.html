@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Trackhawk • Cluster</title><link rel="icon" href="data:,">
+<style>
+@font-face{font-family:"TH Barlow";src:url(BarlowSemiCondensed-SemiBold.ttf) format("truetype");font-weight:600;font-display:block}
+html,body{margin:0;height:100%;background:#05070d;overflow:hidden}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block}
+text{font-family:Bahnschrift,"TH Barlow","Arial Narrow",Arial,sans-serif;font-weight:600;text-anchor:middle}
+.dim{fill:#6f7c90}
+.hidden{display:none}
+</style></head><body>
+<svg id="c" viewBox="0 0 2048 768" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
+ <linearGradient id="blade" x1="0" x2="1"><stop stop-color="#ff1f35" stop-opacity=".0"/><stop offset=".35" stop-color="#ff1f35"/><stop offset="1" stop-color="#ffd9de"/></linearGradient>
+ <linearGradient id="full" x1="0" x2="1"><stop stop-color="#b3101f"/><stop offset=".6" stop-color="#ff1f35"/><stop offset="1" stop-color="#ffd9de"/></linearGradient>
+</defs>
+<image href="face.png" x="0" y="0" width="2048" height="768"/>
+<!-- sweep fills on the blue rings -->
+<path id="spdFill" fill="none" stroke="#9cc8ff" stroke-width="7" filter="url(#glow)" opacity=".9"/>
+<path id="rpmFill" fill="none" stroke="#9cc8ff" stroke-width="7" filter="url(#glow)" opacity=".9"/>
+<!-- needles drawn along +x and rotated about the dial centre; the dashboard's 3D hub caps sit over the centres
+     (the car hides the 3D needle tips while this page is live and shows them again when parked) -->
+<g id="spdNeedle" transform="translate(369 415)"><g class="r"><polygon points="-22,-5 0,-5.5 262,-2 272,0 262,2 0,5.5 -22,5" fill="url(#full)" filter="url(#glow)"/></g></g>
+<g id="fuelNeedle" transform="translate(1670 263)"><g class="r"><polygon points="-12,-3.5 0,-4 122,-1.5 130,0 122,1.5 0,4 -12,3.5" fill="url(#full)" filter="url(#glow)"/></g></g>
+<g id="tempNeedle" transform="translate(1670 489)"><g class="r"><polygon points="-12,-3.5 0,-4 125,-1.5 133,0 125,1.5 0,4 -12,3.5" fill="url(#full)" filter="url(#glow)"/></g></g>
+<g id="rpmNeedle" transform="translate(1024 377)"><g class="r"><polygon points="150,-3 210,-1.5 218,0 210,1.5 150,3" fill="url(#blade)" filter="url(#glow)"/></g></g>
+<!-- live text at the cover's own positions -->
+<text id="speed" x="1024" y="418.86" font-size="129" fill="#f3f9ff">0</text>
+<text id="count" x="1024" y="418.86" font-size="129" fill="#ffb02e" class="hidden">3</text>
+<g id="prnd" font-size="34"><text x="949.5" y="106.56" fill="#f3f9ff">P</text><text x="998" y="106.56" fill="#f3f9ff">R</text><text x="1048" y="106.56" fill="#f3f9ff">N</text><text x="1098" y="106.56" fill="#f3f9ff">D</text></g>
+<!-- with a gear number showing, the row tightens and centres so it stays inside the top window -->
+<g id="gearBox" class="hidden"><rect x="1071" y="84" width="50" height="32" rx="6" fill="none" stroke="#5a94fc" stroke-width="3"/><text id="gearNum" x="1096" y="109" font-size="26" fill="#f3f9ff">1</text></g>
+<rect id="prndMark" x="934" y="114" width="31" height="4" rx="2" fill="#ff2335" class="hidden"/>
+<text id="odo" x="1024" y="655.22" font-size="33" fill="#f3f9ff">008216 mi</text>
+<text id="box" x="612" y="400.88" font-size="32" fill="#a5c5fa">AUTO</text>
+<text id="volts" x="607" y="491.86" font-size="29" fill="#f3f9ff">14.2 V</text>
+<text id="clock" x="1420" y="276.88" font-size="32" fill="#f3f9ff">12:04</text>
+<text id="drive" x="1425" y="399.88" font-size="32" fill="#a5c5fa">AWD</text>
+<text id="coolant" x="1420" y="491.52" font-size="28" fill="#f3f9ff">203°F</text>
+<!-- SRT badge; launch, mode and record banners take its place for a few seconds -->
+<text id="srt" x="1024" y="536.98" font-size="47" fill="#ff2335" style="font-weight:700;font-style:italic">SRT</text>
+<text id="banner" x="1024" y="529.84" font-size="26" fill="#ffb02e" class="hidden"></text>
+<!-- drive mode in the side windows, between the clock/temperature row and AUTO/AWD -->
+<text id="modeName" x="614" y="336.16" font-size="24" fill="#f3f9ff" class="hidden">STREET</text>
+<text id="modeHp" x="1432" y="335.48" font-size="22" fill="#f3f9ff" class="hidden">707 HP</text>
+<!-- warning lamps at the foot of the side windows -->
+<text id="lampL" x="640" y="530.8" font-size="20" fill="#ffb02e" class="hidden">LAUNCH</text>
+<text id="lampR" x="1404" y="530.8" font-size="20" fill="#ffb02e" class="hidden">TC OFF</text>
+</svg>
+<script src="cluster.js"></script>
+</body></html>
