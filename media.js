@@ -16,7 +16,7 @@ const apps=[
 ['Settings','#98a3be','#485575','<circle cx="50" cy="50" r="16" stroke-width="7"/><circle cx="50" cy="50" r="31" stroke-width="9"/><circle cx="50" cy="50" r="38" stroke-width="10" stroke-dasharray="6 13.9" stroke-linecap="butt"/>'],
 ['Now playing','#32dcac','#07888b','<path stroke-width="8" d="M14 41V59M32 20V80M50 31V69M68 12V88M86 37V63"/>']];
 const stations=[['Radio Paradise','Main mix','https://stream.radioparadise.com/mp3-128'],['NTS 1','Underground','https://stream-relay-geo.ntslive.net/stream'],['FIP','Eclectic','https://icecast.radiofrance.fr/fip-midfi.mp3'],['FIP Jazz','Jazz','https://icecast.radiofrance.fr/fipjazz-midfi.mp3'],['I Love Radio','Hits','https://streams.ilovemusic.de/iloveradio1.mp3'],['Swiss Jazz','Jazz & blues','https://stream.srg-ssr.ch/m/rsj/mp3_128'],['Paradise Rock','Rock','https://stream.radioparadise.com/rock-128'],['Paradise Mellow','Acoustic','https://stream.radioparadise.com/mellow-128']];
-const commands=[['Driver door','df'],['Passenger door','pf'],['Left rear door','dr'],['Right rear door','pr'],['Driver window','wdf'],['Passenger window','wpf'],['Left rear glass','wdr'],['Right rear glass','wpr'],['Driver seat','left'],['Passenger seat','right'],['Windows up','up'],['Windows down','down'],['Roof lights','lights'],['Close doors','close']];
+const commands=[['Driver door','df'],['Passenger door','pf'],['Left rear door','dr'],['Right rear door','pr'],['Driver window','wdf'],['Passenger window','wpf'],['Left rear glass','wdr'],['Right rear glass','wpr'],['Driver seat','left'],['Passenger seat','right'],['Windows up','up'],['Windows down','down'],['Roof lights','lights'],['Close doors','close'],["Cabin Flow","p1"],["Cash Verse","p2"],["Selfie","p3"],["Door Cypher","p4"],["Park","pstop"],["Drive","pdrive"],["Forward","af"],["Back","ab"],["Left","al"],["Right","ar"],["Up","au"],["Down","ad"],["Turn left","ayl"],["Turn right","ayr"],["Reset","areset"],["Driver menu","pmenu"]];
 const pad=(label,js,cls='')=>'<button class="pad '+cls+'" onclick="'+js+'">'+label+'</button>';
 function home(){page.innerHTML='<div class="grid">'+apps.map(([name,a,b,path])=>'<button class="tile" onclick="go(\''+name+'\')"><span class="icon" style="--a:'+a+';--b:'+b+'"><svg viewBox="0 0 100 100" stroke="white" fill="none" stroke-linecap="round">'+path+'</svg></span>'+name+'</button>').join('')+'</div>'}
 function go(name){
@@ -24,11 +24,18 @@ function go(name){
  ({Home:home,Radio:radio,YouTube:youtube,Settings:settings,Clock:clock,Weather:weather,'Now playing':playing})[name]();tick()
 }
 let controlMode=read('relay',false);
-function relay(){controlMode=!controlMode;save('relay',controlMode);settings(2)}
+function relay(){controlMode=!controlMode;save('relay',controlMode);settings(3)}
 function settings(tab=0){
- page.innerHTML='<div class="controls">'+['Cabin','Windows','Display'].map((t,i)=>pad(t,'settings('+i+')',i===tab?'active':'')).join('')+'</div><br>';
+ page.innerHTML='<div class="controls">'+['Cabin','Windows','Animations','Display'].map((t,i)=>pad(t,'settings('+i+')',i===tab?'active':'')).join('')+'</div><br>';
  if(tab===2){
- page.innerHTML+='<div class="panel"><h2>Accent</h2><div class="row">'+presets.map(([c],i)=>'<button class="swatch" aria-label="Theme '+i+'" style="background:'+c+'" onclick="theme('+i+')"></button>').join('')+'</div></div><div class="cols">'+pad(mil?'24-hour time':'12-hour time','switchTime();settings(2)')+pad(fahrenheit?'Fahrenheit':'Celsius','units();settings(2)')+'</div><br>'+pad(controlMode?'Vehicle commands · Reload':'Vehicle commands · Quick','relay()');return}
+  const acts=['Cabin Flow','Cash Verse','Selfie','Door Cypher','Stop & park','Drive'];
+  page.innerHTML+='<div class="cols">'+acts.map((t,i)=>pad(t,"send("+(14+i)+")",i<4?'action':'')).join('')+'</div><br><div class="controls">'+pad('Adjust seat','settings(4)')+pad('Driver menu','send(29)')+'</div>';return
+ }
+ if(tab===4){
+  page.innerHTML+='<div class="cols">'+['Forward','Back','Left','Right','Up','Down','Turn left','Turn right'].map((t,i)=>pad(t,'send('+(20+i)+')')).join('')+'</div><div class="controls" style="margin-top:.6rem">'+pad('Reset','send(28)')+pad('Done','settings(2)','action')+'</div>';return
+ }
+ if(tab===3){
+ page.innerHTML+='<div class="panel"><h2>Accent</h2><div class="row">'+presets.map(([c],i)=>'<button class="swatch" aria-label="Theme '+i+'" style="background:'+c+'" onclick="theme('+i+')"></button>').join('')+'</div></div><div class="cols">'+pad(mil?'24-hour time':'12-hour time','switchTime();settings(3)')+pad(fahrenheit?'Fahrenheit':'Celsius','units();settings(3)')+'</div><br>'+pad(controlMode?'Vehicle commands · Reload':'Vehicle commands · Quick','relay()');return}
  const ids=tab?[4,5,6,7,10,11]:[0,1,2,3,8,9,12,13];
  page.innerHTML+='<div class="cols">'+ids.map(i=>'<button class="item" onclick="send('+i+')"><b>›</b>'+commands[i][0]+'</button>').join('')+'</div>'
 }
@@ -89,6 +96,6 @@ async function forecast(search){
 }
 go('Home');
 if(params.get('sl')==='1'&&params.has('th')){
- go('Settings');const op=params.get('th');settings(op[0]==='w'||op==='up'||op==='down'?1:0)
+ go('Settings');const op=params.get('th');settings(op[0]==='p'?2:op[0]==='a'?4:op[0]==='w'||op==='up'||op==='down'?1:0)
 }
 
